@@ -1,0 +1,39 @@
+{
+    "BBCA.JK": {
+        "Target_1D": {
+            "colsample_bytree": 0.8,
+            "learning_rate": 0.03,
+            "max_depth": 3,
+            "n_estimators": 200,
+            "subsample": 1.0
+        },
+        "Target_1W": {
+            "colsample_bytree": 0.8,
+            "learning_rate": 0.03,
+            "max_depth": 3,
+            "n_estimators": 300,
+            "subsample": 1.0
+        },
+        "Target_1M": {
+            "colsample_bytree": 1.0,
+            "learning_rate": 0.1,
+            "max_depth": 3,
+            "n_estimators": 100,
+            "subsample": 1.0
+        },
+        "Target_3M": {
+            "colsample_bytree": 1.0,
+            "learning_rate": 0.01,
+            "max_depth": 6,
+            "n_estimators": 200,
+            "subsample": 1.0
+        },
+        "Target_1Y": {
+            "colsample_bytree": 0.8,
+            "learning_rate": 0.01,
+            "max_depth": 6,
+            "n_estimators": 100,
+            "subsample": 1.0
+        }
+    }
+}
