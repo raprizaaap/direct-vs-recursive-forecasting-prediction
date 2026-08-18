@@ -1,0 +1,19 @@
+[
+    "Close",
+    "SMA20",
+    "EMA20",
+    "SMA50",
+    "EMA50",
+    "BB_Upper",
+    "BB_Lower",
+    "BB_Pct",
+    "BB_Width",
+    "Lag_1",
+    "Lag_5",
+    "Lag_10",
+    "Lag_22",
+    "Lag_66",
+    "Return_66",
+    "Volatility_20",
+    "Volatility_60"
+]

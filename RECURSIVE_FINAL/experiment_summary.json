@@ -1,0 +1,38 @@
+{
+    "stocks": [
+        "BBCA.JK"
+    ],
+    "features": [
+        "Close",
+        "SMA20",
+        "EMA20",
+        "SMA50",
+        "EMA50",
+        "BB_Upper",
+        "BB_Lower",
+        "BB_Pct",
+        "BB_Width",
+        "Lag_1",
+        "Lag_5",
+        "Lag_10",
+        "Lag_22",
+        "Lag_66",
+        "Return_66",
+        "Volatility_20",
+        "Volatility_60"
+    ],
+    "target": "Close_t+1",
+    "horizons": {
+        "1D": 1,
+        "1W": 5,
+        "1M": 22,
+        "3M": 66,
+        "1Y": 252
+    },
+    "split": {
+        "train": 0.7,
+        "validation": 0.1,
+        "test": 0.2
+    },
+    "strategy": "Recursive Multi-Horizon"
+}
