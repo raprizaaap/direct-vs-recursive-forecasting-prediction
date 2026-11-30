@@ -20,17 +20,18 @@ st.set_page_config(
 )
 
 # ============================================================
-# MATPLOTLIB STYLE
+# MATPLOTLIB STYLE (DARK THEME SYNC)
 # ============================================================
 
 mpl.rcParams["font.family"] = "DejaVu Sans"
 mpl.rcParams["axes.titleweight"] = "bold"
-mpl.rcParams["axes.edgecolor"] = "#CBD5E1"
-mpl.rcParams["axes.labelcolor"] = "#334155"
-mpl.rcParams["xtick.color"] = "#64748B"
-mpl.rcParams["ytick.color"] = "#64748B"
-mpl.rcParams["figure.facecolor"] = "white"
-mpl.rcParams["axes.facecolor"] = "white"
+mpl.rcParams["axes.edgecolor"] = "#334155"
+mpl.rcParams["axes.labelcolor"] = "#CBD5E1"
+mpl.rcParams["xtick.color"] = "#94A3B8"
+mpl.rcParams["ytick.color"] = "#94A3B8"
+mpl.rcParams["text.color"] = "#F8FAFC"
+mpl.rcParams["figure.facecolor"] = "#0B1D2B"
+mpl.rcParams["axes.facecolor"] = "#081724"
 
 HORIZONS = {
     "1D": 1,
@@ -61,18 +62,17 @@ def render_html(html):
     st.html(textwrap.dedent(html))
 
 
-
-
 # ============================================================
 # HEADER
 # ============================================================
 
 render_html(
     """
-    <div class="dashboard-container">
+    <div class="dashboard-container animate-fade-down">
+        <div class="header-badge">IDX: BBCA • MULTI-HORIZON AI</div>
         <div class="dashboard-title">BBCA Stock Prediction Dashboard</div>
         <div class="dashboard-subtitle">
-            XGBoost Direct &amp; Recursive Multi-Horizon Forecasting
+            XGBoost Direct & Recursive Multi-Horizon Forecasting
         </div>
     </div>
     """
@@ -148,8 +148,6 @@ def load_models():
 
 @st.cache_data
 def load_data():
-    # BBCA_direct_processed.csv berada langsung di DIRECT_RESULT
-    # sesuai struktur folder project.
     direct_data = pd.read_csv(
         os.path.join(
             DIRECT_DIR,
@@ -270,7 +268,7 @@ recursive_df["Date"] = pd.to_datetime(recursive_df["Date"])
 
 
 # ============================================================
-# HELPERS
+# HELPERS (ML LOGIC UNCHANGED)
 # ============================================================
 
 def format_rupiah(value, decimals=0):
@@ -554,7 +552,7 @@ def make_prediction_chart(
             history["Close"].tail(100),
             label="Historis",
             linewidth=2.5,
-            color="#2563EB",
+            color="#38BDF8",
         )
 
         ax.plot(
@@ -562,7 +560,7 @@ def make_prediction_chart(
             path["Predicted_Close"],
             label="Prediksi Recursive",
             linewidth=2.5,
-            color="#F97316",
+            color="#20D17A",
             marker="o",
             markersize=4,
         )
@@ -588,7 +586,7 @@ def make_prediction_chart(
             history["Close"].tail(100),
             label="Historis",
             linewidth=2.5,
-            color="#2563EB",
+            color="#38BDF8",
         )
 
         ax.plot(
@@ -601,34 +599,42 @@ def make_prediction_chart(
             markersize=7,
             label="Prediksi Direct",
             linewidth=2.5,
-            color="#F97316",
+            color="#20D17A",
         )
 
     ax.set_title(
         f"BBCA.JK — {strategy} Prediction ({horizon})",
-        fontsize=16,
+        fontsize=15,
         pad=14,
+        color="#F8FAFC",
     )
 
     ax.set_xlabel(
         "Tanggal",
-        fontsize=12,
+        fontsize=11,
+        color="#94A3B8",
     )
 
     ax.set_ylabel(
         "Harga Penutupan (Rp)",
-        fontsize=12,
+        fontsize=11,
+        color="#94A3B8",
     )
 
-    ax.legend(
-        frameon=False,
+    legend = ax.legend(
+        frameon=True,
+        facecolor="#0F2638",
+        edgecolor="#334155",
         fontsize=11,
         loc="upper left",
     )
+    for text in legend.get_texts():
+        text.set_color("#F1F5F9")
 
     ax.grid(
-        alpha=0.2,
+        alpha=0.18,
         linestyle="--",
+        color="#64748B",
     )
 
     for spine in [
@@ -652,10 +658,10 @@ def make_scenario_chart(scenario_df):
         scenario_df["Nilai Investasi"],
         color=[
             "#EF4444",
-            "#2563EB",
-            "#16A34A",
+            "#38BDF8",
+            "#20D17A",
         ],
-        width=0.55,
+        width=0.52,
     )
 
     for bar in bars:
@@ -669,29 +675,34 @@ def make_scenario_chart(scenario_df):
             ha="center",
             va="bottom",
             fontsize=10,
-            color="#334155",
+            fontweight="bold",
+            color="#F1F5F9",
         )
 
     ax.set_title(
         "Perbandingan Nilai Investasi Berdasarkan Skenario",
-        fontsize=15,
+        fontsize=14,
         pad=14,
+        color="#F8FAFC",
     )
 
     ax.set_xlabel(
         "Skenario",
-        fontsize=12,
+        fontsize=11,
+        color="#94A3B8",
     )
 
     ax.set_ylabel(
         "Nilai Investasi (Rp)",
-        fontsize=12,
+        fontsize=11,
+        color="#94A3B8",
     )
 
     ax.grid(
         axis="y",
-        alpha=0.2,
+        alpha=0.18,
         linestyle="--",
+        color="#64748B",
     )
 
     for spine in [
@@ -725,7 +736,7 @@ with tab_prediction:
 
     render_html(
         """
-        <div class="page-header">
+        <div class="page-header animate-fade-up">
             <div class="page-title">
                 Prediksi Harga Saham BBCA
             </div>
@@ -736,22 +747,23 @@ with tab_prediction:
             </div>
         </div>
 
-        <div class="content">
+        <div class="content animate-fade-up">
             <div class="input-title">
-                Pengaturan Prediksi
+                ⚙️ Pengaturan Prediksi
             </div>
         </div>
         """
     )
 
-    input_col, empty_col = st.columns(
-        [0.50, 0.50]
+    input_col, info_col = st.columns(
+        [1, 1],
+        gap="large",
     )
 
     with input_col:
 
         c1, c2 = st.columns(
-            [0.18, 0.82]
+            [0.25, 0.75]
         )
 
         with c1:
@@ -776,7 +788,7 @@ with tab_prediction:
             )
 
         c1, c2 = st.columns(
-            [0.18, 0.82]
+            [0.25, 0.75]
         )
 
         with c1:
@@ -797,6 +809,14 @@ with tab_prediction:
                 key="prediction_horizon",
             )
 
+        run_prediction_button = st.button(
+            "📈  Tampilkan Prediksi",
+            key="run_prediction",
+            type="primary",
+            use_container_width=True,
+        )
+
+    with info_col:
         # --------------------------------------------------------
         # INFORMASI DATA AWAL PREDIKSI
         # --------------------------------------------------------
@@ -811,22 +831,22 @@ with tab_prediction:
 
         render_html(
             f"""
-            <div class="data-start-box">
+            <div class="data-start-box animate-fade-up">
                 <div class="data-start-title">📌 Data Awal Prediksi</div>
                 <div class="data-start-grid">
-                    <div>
+                    <div class="data-start-item">
                         <span class="data-label">Periode Data</span>
                         <b>{_first_date.strftime("%d-%m-%Y")} s.d. {_last_date.strftime("%d-%m-%Y")}</b>
                     </div>
-                    <div>
+                    <div class="data-start-item">
                         <span class="data-label">Jumlah Data</span>
                         <b>{_total_rows:,} observasi</b>
                     </div>
-                    <div>
+                    <div class="data-start-item">
                         <span class="data-label">Tanggal Data Terakhir</span>
                         <b>{_last_date.strftime("%d-%m-%Y")}</b>
                     </div>
-                    <div>
+                    <div class="data-start-item">
                         <span class="data-label">Close Terakhir</span>
                         <b>{format_rupiah(_last_close, 2)}</b>
                     </div>
@@ -836,12 +856,6 @@ with tab_prediction:
                 </div>
             </div>
             """
-        )
-
-        run_prediction_button = st.button(
-            "📈  Tampilkan Prediksi",
-            key="run_prediction",
-            type="primary",
         )
 
     if run_prediction_button:
@@ -871,9 +885,9 @@ with tab_prediction:
             ) * 100
 
             change_color = (
-                "#16A34A"
+                "#20D17A"
                 if change >= 0
-                else "#DC2626"
+                else "#FF5360"
             )
 
             change_sign = (
@@ -884,7 +898,7 @@ with tab_prediction:
 
             render_html(
                 """
-                <div class="content">
+                <div class="content animate-fade-up">
                     <div class="section-title">
                         Hasil Prediksi Harga Saham
                     </div>
@@ -896,8 +910,8 @@ with tab_prediction:
             <div class="content">
                 <div class="cards-row">
 
-                    <div class="result-card"
-                         style="border-top:3px solid #2563EB;">
+                    <div class="result-card card-delay-1"
+                         style="border-top:3px solid #38BDF8;">
 
                         <div class="card-title">
                             Harga Terakhir
@@ -917,7 +931,7 @@ with tab_prediction:
                     </div>
 
 
-                    <div class="result-card"
+                    <div class="result-card card-delay-2"
                          style="border-top:3px solid #F97316;">
 
                         <div class="card-title">
@@ -938,7 +952,7 @@ with tab_prediction:
                     </div>
 
 
-                    <div class="result-card"
+                    <div class="result-card card-delay-3"
                          style="border-top:3px solid {change_color};">
 
                         <div class="card-title">
@@ -946,7 +960,7 @@ with tab_prediction:
                         </div>
 
                         <div class="card-value"
-                             style="color:{change_color};">
+                             style="color:{change_color} !important;">
 
                             {change_sign}
                             {format_rupiah(
@@ -957,7 +971,7 @@ with tab_prediction:
                         </div>
 
                         <div class="card-subtitle"
-                             style="color:{change_color};">
+                             style="color:{change_color} !important;">
 
                             {change_sign}
                             {change_pct:.2f}%
@@ -967,8 +981,8 @@ with tab_prediction:
                     </div>
 
 
-                    <div class="result-card"
-                         style="border-top:3px solid #7C3AED;">
+                    <div class="result-card card-delay-4"
+                         style="border-top:3px solid #A855F7;">
 
                         <div class="card-title">
                             Horizon
@@ -991,24 +1005,20 @@ with tab_prediction:
 
             render_html(cards_html)
 
-            chart_col, empty_chart_col = st.columns(
-                [0.82, 0.18]
+            render_html('<div class="chart-wrap animate-fade-up">')
+            fig = make_prediction_chart(
+                result,
+                strategy,
+                horizon,
             )
 
-            with chart_col:
+            st.pyplot(
+                fig,
+                use_container_width=True,
+            )
 
-                fig = make_prediction_chart(
-                    result,
-                    strategy,
-                    horizon,
-                )
-
-                st.pyplot(
-                    fig,
-                    use_container_width=True,
-                )
-
-                plt.close(fig)
+            plt.close(fig)
+            render_html("</div>")
 
             if (
                 strategy == "Recursive"
@@ -1017,7 +1027,7 @@ with tab_prediction:
 
                 render_html(
                     """
-                    <div class="content">
+                    <div class="content animate-fade-up">
                         <div class="section-title">
                             Detail Prediksi Recursive
                         </div>
@@ -1062,19 +1072,11 @@ with tab_prediction:
                     )
                 )
 
-                render_html(
-                    """
-                    <div class="content dashboard-table">
-                    """
-                )
-
                 st.dataframe(
                     path_display,
-                    hide_index=False,
-                    use_container_width=False,
+                    hide_index=True,
+                    use_container_width=True,
                 )
-
-                render_html("</div>")
 
             else:
 
@@ -1106,40 +1108,42 @@ with tab_prediction:
 
                 render_html(
                     f"""
-                    <div class="content">
+                    <div class="content animate-fade-up">
 
                         <div class="info-box">
 
                             <div class="info-title">
-                                Informasi Prediksi
+                                ℹ️ Informasi Prediksi
                             </div>
 
-                            <div>
-                                Tanggal harga terakhir:
-                                <b>
-                                    {last_date.strftime(
-                                        '%d-%m-%Y'
-                                    )}
-                                </b>
-                            </div>
+                            <div class="info-grid">
+                                <div>
+                                    <span class="data-label">Tanggal harga terakhir</span>
+                                    <b>
+                                        {last_date.strftime(
+                                            '%d-%m-%Y'
+                                        )}
+                                    </b>
+                                </div>
 
-                            <div>
-                                Tanggal akhir horizon:
-                                <b>
-                                    {future_dates[-1].strftime(
-                                        '%d-%m-%Y'
-                                    )}
-                                </b>
-                            </div>
+                                <div>
+                                    <span class="data-label">Tanggal akhir horizon</span>
+                                    <b>
+                                        {future_dates[-1].strftime(
+                                            '%d-%m-%Y'
+                                        )}
+                                    </b>
+                                </div>
 
-                            <div>
-                                Strategi:
-                                <b>{strategy}</b>
-                            </div>
+                                <div>
+                                    <span class="data-label">Strategi</span>
+                                    <b>{strategy}</b>
+                                </div>
 
-                            <div>
-                                Horizon:
-                                <b>{horizon}</b>
+                                <div>
+                                    <span class="data-label">Horizon</span>
+                                    <b>{horizon}</b>
+                                </div>
                             </div>
 
                         </div>
@@ -1179,7 +1183,7 @@ with tab_simulation:
 
     render_html(
         """
-        <div class="page-header">
+        <div class="page-header animate-fade-up">
 
             <div class="page-title">
                 Simulasi Pembelian Saham BBCA
@@ -1192,10 +1196,10 @@ with tab_simulation:
 
         </div>
 
-        <div class="content">
+        <div class="content animate-fade-up">
 
             <div class="input-title">
-                Parameter Simulasi
+                ⚙️ Parameter Simulasi
             </div>
 
         </div>
@@ -1203,13 +1207,14 @@ with tab_simulation:
     )
 
     input_col, empty_col = st.columns(
-        [0.38, 0.62]
+        [1, 1],
+        gap="large",
     )
 
     with input_col:
 
         c1, c2 = st.columns(
-            [0.20, 0.80]
+            [0.25, 0.75]
         )
 
         with c1:
@@ -1234,7 +1239,7 @@ with tab_simulation:
             )
 
         c1, c2 = st.columns(
-            [0.20, 0.80]
+            [0.25, 0.75]
         )
 
         with c1:
@@ -1256,7 +1261,7 @@ with tab_simulation:
             )
 
         c1, c2 = st.columns(
-            [0.20, 0.80]
+            [0.25, 0.75]
         )
 
         with c1:
@@ -1280,9 +1285,10 @@ with tab_simulation:
             )
 
         run_simulation_button = st.button(
-            "Jalankan Simulasi",
+            "💰  Jalankan Simulasi",
             key="run_simulation",
-            type="secondary",
+            type="primary",
+            use_container_width=True,
         )
 
     if run_simulation_button:
@@ -1370,9 +1376,11 @@ with tab_simulation:
                     )
                 )
 
+                ret_color = "#20D17A" if return_pct >= 0 else "#FF5360"
+
                 render_html(
                     """
-                    <div class="content">
+                    <div class="content animate-fade-up">
                         <div class="section-title">
                             Hasil Simulasi Pembelian
                         </div>
@@ -1385,8 +1393,8 @@ with tab_simulation:
 
                     <div class="cards-row">
 
-                        <div class="result-card"
-                             style="border-top:3px solid #2563EB;">
+                        <div class="result-card card-delay-1"
+                             style="border-top:3px solid #38BDF8;">
 
                             <div class="card-title">
                                 Modal
@@ -1403,7 +1411,7 @@ with tab_simulation:
                         </div>
 
 
-                        <div class="result-card"
+                        <div class="result-card card-delay-2"
                              style="border-top:3px solid #F97316;">
 
                             <div class="card-title">
@@ -1421,8 +1429,8 @@ with tab_simulation:
                         </div>
 
 
-                        <div class="result-card"
-                             style="border-top:3px solid #7C3AED;">
+                        <div class="result-card card-delay-3"
+                             style="border-top:3px solid #A855F7;">
 
                             <div class="card-title">
                                 Harga Prediksi
@@ -1444,18 +1452,15 @@ with tab_simulation:
                         </div>
 
 
-                        <div class="result-card"
-                             style="
-                                border:1px solid #86EFAC;
-                                border-top:3px solid #16A34A;
-                                background:#F0FDF4;
-                             ">
+                        <div class="result-card card-delay-4"
+                             style="border-top:3px solid {ret_color};">
 
                             <div class="card-title">
                                 Estimasi Return
                             </div>
 
-                            <div class="card-value">
+                            <div class="card-value"
+                                 style="color:{ret_color} !important;">
                                 {return_pct:.2f}%
                             </div>
 
@@ -1476,83 +1481,85 @@ with tab_simulation:
 
                 render_html(
                     f"""
-                    <div class="content">
+                    <div class="content animate-fade-up">
 
                         <div class="info-box">
 
                             <div class="info-title">
-                                Detail Investasi
+                                📋 Detail Investasi
                             </div>
 
-                            <div>
-                                Strategi:
-                                <b>{simulation_strategy}</b>
-                            </div>
+                            <div class="info-grid">
+                                <div>
+                                    <span class="data-label">Strategi</span>
+                                    <b>{simulation_strategy}</b>
+                                </div>
 
-                            <div>
-                                Horizon:
-                                <b>{simulation_horizon}</b>
-                            </div>
+                                <div>
+                                    <span class="data-label">Horizon</span>
+                                    <b>{simulation_horizon}</b>
+                                </div>
 
-                            <div>
-                                Harga terakhir:
-                                <b>
-                                    {format_rupiah(
-                                        last_close,
-                                        2
-                                    )}
-                                </b>
-                            </div>
+                                <div>
+                                    <span class="data-label">Harga terakhir</span>
+                                    <b>
+                                        {format_rupiah(
+                                            last_close,
+                                            2
+                                        )}
+                                    </b>
+                                </div>
 
-                            <div>
-                                Harga beli:
-                                <b>
-                                    {format_rupiah(
-                                        buy_price,
-                                        2
-                                    )}
-                                </b>
-                            </div>
+                                <div>
+                                    <span class="data-label">Harga beli</span>
+                                    <b>
+                                        {format_rupiah(
+                                            buy_price,
+                                            2
+                                        )}
+                                    </b>
+                                </div>
 
-                            <div>
-                                Jumlah saham:
-                                <b>{shares:,}</b>
-                            </div>
+                                <div>
+                                    <span class="data-label">Jumlah saham</span>
+                                    <b>{shares:,}</b>
+                                </div>
 
-                            <div>
-                                Dana digunakan:
-                                <b>
-                                    {format_rupiah(
-                                        used_capital
-                                    )}
-                                </b>
-                            </div>
+                                <div>
+                                    <span class="data-label">Dana digunakan</span>
+                                    <b>
+                                        {format_rupiah(
+                                            used_capital
+                                        )}
+                                    </b>
+                                </div>
 
-                            <div>
-                                Sisa modal:
-                                <b>
-                                    {format_rupiah(
-                                        remaining_capital
-                                    )}
-                                </b>
-                            </div>
+                                <div>
+                                    <span class="data-label">Sisa modal</span>
+                                    <b>
+                                        {format_rupiah(
+                                            remaining_capital
+                                        )}
+                                    </b>
+                                </div>
 
-                            <div>
-                                Estimasi nilai investasi:
-                                <b>
-                                    {format_rupiah(
-                                        future_value
-                                    )}
-                                </b>
-                            </div>
+                                <div>
+                                    <span class="data-label">Estimasi nilai investasi</span>
+                                    <b>
+                                        {format_rupiah(
+                                            future_value
+                                        )}
+                                    </b>
+                                </div>
 
-                            <div>
-                                Estimasi untung/rugi:
-                                <b>
-                                    {format_rupiah(
-                                        profit_loss
-                                    )}
-                                </b>
+                                <div>
+                                    <span class="data-label">Estimasi untung/rugi</span>
+                                    <b style="color:{ret_color} !important;">
+                                        {format_rupiah(
+                                            profit_loss
+                                        )}
+                                    </b>
+                                </div>
                             </div>
 
                         </div>
@@ -1563,7 +1570,7 @@ with tab_simulation:
 
                 render_html(
                     """
-                    <div class="content">
+                    <div class="content animate-fade-up">
                         <div class="section-title">
                             Simulasi Tiga Skenario
                         </div>
@@ -1626,40 +1633,28 @@ with tab_simulation:
                     }
                 )
 
-                render_html(
-                    """
-                    <div class="content dashboard-table">
-                    """
-                )
-
                 st.dataframe(
                     table_df,
-                    hide_index=False,
-                    use_container_width=False,
+                    hide_index=True,
+                    use_container_width=True,
                 )
 
+                render_html('<div class="chart-wrap animate-fade-up">')
+                fig = make_scenario_chart(
+                    scenario_df
+                )
+
+                st.pyplot(
+                    fig,
+                    use_container_width=True,
+                )
+
+                plt.close(fig)
                 render_html("</div>")
-
-                chart_col, empty_chart_col = st.columns(
-                    [0.65, 0.35]
-                )
-
-                with chart_col:
-
-                    fig = make_scenario_chart(
-                        scenario_df
-                    )
-
-                    st.pyplot(
-                        fig,
-                        use_container_width=True,
-                    )
-
-                    plt.close(fig)
 
                 render_html(
                     """
-                    <div class="content">
+                    <div class="content animate-fade-up">
 
                         <div class="note-box">
 
@@ -1696,12 +1691,8 @@ with tab_simulation:
                 )
 
 
-
 # ============================================================
-
-
-# ============================================================
-# CLEAN PREMIUM FINANCE THEME
+# CLEAN PREMIUM FINANCE THEME + RESPONSIVE & ANIMATIONS
 # ============================================================
 st.markdown(r"""
 <style>
@@ -1714,11 +1705,12 @@ html, body, .stApp,
 [data-testid="stAppViewContainer"] > .main,
 section.main {
     background:
-        radial-gradient(circle at 8% 82%, rgba(18, 184, 122, .10), transparent 26%),
-        radial-gradient(circle at 88% 12%, rgba(43, 105, 180, .12), transparent 30%),
+        radial-gradient(circle at 8% 82%, rgba(18, 184, 122, .12), transparent 28%),
+        radial-gradient(circle at 88% 12%, rgba(43, 105, 180, .14), transparent 32%),
         linear-gradient(135deg, #06101B 0%, #081722 52%, #06111D 100%)
         !important;
     color: #EAF2F7 !important;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
 }
 
 [data-testid="stHeader"] {
@@ -1726,24 +1718,73 @@ section.main {
     height: 0 !important;
 }
 
-[data-testid="stToolbar"] {
-    display: none !important;
-}
-
+[data-testid="stToolbar"],
 [data-testid="stDecoration"] {
     display: none !important;
 }
 
 .block-container {
-    max-width: 100% !important;
+    max-width: 1380px !important;
     width: 100% !important;
-    padding: 0 18px 60px 18px !important;
-    margin: 0 !important;
+    padding: 0 24px 64px 24px !important;
+    margin: 0 auto !important;
 }
 
 /* =========================================================
+   ANIMATION KEYFRAMES
+   ========================================================= */
+@keyframes financeGridMove {
+    from { background-position: 0 0, 0 0, 0 0, 0 0; }
+    to   { background-position: 0 0, 0 0, -80px 0, 0 -80px; }
+}
+
+@keyframes marketFlow {
+    from { transform: translate3d(0, 8px, 0) skewY(-8deg); opacity: .35; }
+    to   { transform: translate3d(-45px, -8px, 0) skewY(-8deg); opacity: .62; }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes headerGlow {
+    0%, 100% { box-shadow: 0 12px 30px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.04); }
+    50%      { box-shadow: 0 14px 36px rgba(32,209,122,.08), inset 0 1px 0 rgba(32,209,122,.14); }
+}
+
+.animate-fade-up {
+    animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-fade-down {
+    animation: fadeInDown 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.card-delay-1 { animation: fadeInUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both; }
+.card-delay-2 { animation: fadeInUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both; }
+.card-delay-3 { animation: fadeInUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.19s both; }
+.card-delay-4 { animation: fadeInUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.26s both; }
+
+/* =========================================================
    FINANCE ANIMATED BACKGROUND
-   No HTML/SVG needed, so it cannot appear as source text.
    ========================================================= */
 .stApp::before {
     content: "";
@@ -1807,16 +1848,6 @@ section.main {
     animation: marketFlow 9s ease-in-out infinite alternate;
 }
 
-@keyframes financeGridMove {
-    from { background-position: 0 0, 0 0, 0 0, 0 0; }
-    to   { background-position: 0 0, 0 0, -80px 0, 0 -80px; }
-}
-
-@keyframes marketFlow {
-    from { transform: translate3d(0, 8px, 0) skewY(-8deg); opacity: .35; }
-    to   { transform: translate3d(-45px, -8px, 0) skewY(-8deg); opacity: .62; }
-}
-
 /* =========================================================
    EVERYTHING ABOVE BACKGROUND
    ========================================================= */
@@ -1824,14 +1855,16 @@ section.main {
 div[data-testid="stTabs"],
 .page-header,
 .content,
-.initial-data,
 .data-start-box,
 .result-card,
 .info-box,
 .chart-wrap,
+.note-box,
+.error-box,
 [data-testid="stSelectbox"],
 [data-testid="stNumberInput"],
-[data-testid="stButton"] {
+[data-testid="stButton"],
+[data-testid="stDataFrame"] {
     position: relative !important;
     z-index: 10 !important;
 }
@@ -1840,9 +1873,8 @@ div[data-testid="stTabs"],
    HEADER
    ========================================================= */
 .dashboard-container {
-    margin: 0 -18px 0 -18px !important;
+    margin: 0 0 8px 0 !important;
     padding: 28px 32px !important;
-    min-height: 112px !important;
 
     background:
         linear-gradient(
@@ -1851,25 +1883,37 @@ div[data-testid="stTabs"],
             rgba(9, 38, 53, .92)
         ) !important;
 
-    border: 1px solid rgba(75, 118, 140, .30) !important;
-    border-radius: 0 0 18px 18px !important;
+    border: 1px solid rgba(75, 118, 140, .32) !important;
+    border-top: none !important;
+    border-radius: 0 0 20px 20px !important;
+    animation: headerGlow 6s ease-in-out infinite;
+}
 
-    box-shadow:
-        0 12px 30px rgba(0,0,0,.20),
-        inset 0 1px 0 rgba(255,255,255,.035) !important;
+.header-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    margin-bottom: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.9px;
+    color: #20D17A;
+    background: rgba(32, 209, 122, 0.12);
+    border: 1px solid rgba(32, 209, 122, 0.30);
+    border-radius: 999px;
 }
 
 .dashboard-title {
     color: #F7FAFC !important;
-    font-size: 31px !important;
+    font-size: 30px !important;
     font-weight: 800 !important;
-    letter-spacing: -.7px !important;
+    letter-spacing: -.6px !important;
+    line-height: 1.2 !important;
 }
 
 .dashboard-subtitle {
     color: #91A7B8 !important;
     font-size: 14px !important;
-    margin-top: 5px !important;
+    margin-top: 6px !important;
 }
 
 /* =========================================================
@@ -1877,8 +1921,10 @@ div[data-testid="stTabs"],
    ========================================================= */
 div[data-testid="stTabs"] > div:first-child {
     background: rgba(5, 14, 24, .78) !important;
-    border-bottom: 1px solid rgba(80, 117, 136, .20) !important;
+    border-bottom: 1px solid rgba(80, 117, 136, .24) !important;
     backdrop-filter: blur(12px) !important;
+    border-radius: 12px 12px 0 0 !important;
+    padding: 0 8px !important;
 }
 
 div[data-testid="stTabs"] button[data-baseweb="tab"] {
@@ -1887,78 +1933,98 @@ div[data-testid="stTabs"] button[data-baseweb="tab"] {
     border: 0 !important;
     border-bottom: 2px solid transparent !important;
     font-weight: 600 !important;
+    padding: 12px 18px !important;
+    transition: all 0.25s ease !important;
+}
+
+div[data-testid="stTabs"] button[data-baseweb="tab"]:hover {
+    color: #E2E8F0 !important;
 }
 
 div[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] {
     color: #F8FAFC !important;
     border-bottom-color: #20D17A !important;
-    background: rgba(32, 209, 122, .055) !important;
+    background: rgba(32, 209, 122, .07) !important;
 }
 
 /* =========================================================
-   PAGE TITLE — DARK GLASS, NEVER WHITE
+   PAGE HEADER & SECTION TITLES
    ========================================================= */
 .page-header {
-    margin-top: 28px !important;
+    margin-top: 20px !important;
+    margin-bottom: 20px !important;
+    padding: 20px 24px !important;
 
     background:
         linear-gradient(
             135deg,
-            rgba(13, 30, 45, .72),
-            rgba(7, 22, 35, .56)
+            rgba(13, 30, 45, .75),
+            rgba(7, 22, 35, .58)
         ) !important;
 
     border: 1px solid rgba(86, 125, 145, .28) !important;
     border-radius: 16px !important;
-
-    box-shadow:
-        0 12px 30px rgba(0,0,0,.10),
-        inset 0 1px 0 rgba(255,255,255,.025) !important;
-
+    box-shadow: 0 10px 26px rgba(0,0,0,.14) !important;
     backdrop-filter: blur(8px) !important;
 }
 
 .page-title {
     color: #F3F7FA !important;
-    font-size: 28px !important;
+    font-size: 24px !important;
     font-weight: 800 !important;
+    line-height: 1.25 !important;
 }
 
 .page-description {
     color: #8FA5B6 !important;
+    font-size: 14px !important;
+    margin-top: 4px !important;
+}
+
+.content {
+    margin-top: 14px !important;
+    margin-bottom: 10px !important;
+}
+
+.input-title,
+.section-title {
+    color: #E2E8F0 !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    letter-spacing: .5px !important;
+    text-transform: uppercase !important;
+    margin-bottom: 10px !important;
+}
+
+.section-title {
+    margin-top: 22px !important;
+    padding-bottom: 6px !important;
+    border-bottom: 1px solid rgba(86, 125, 145, .24) !important;
 }
 
 /* =========================================================
-   SETTINGS
+   SETTINGS / FORM INPUTS
    ========================================================= */
-.input-title {
-    color: #B4C5D0 !important;
-    font-weight: 800 !important;
-    letter-spacing: .7px !important;
-}
-
 .form-label {
     color: #9BAFBE !important;
     font-weight: 600 !important;
+    font-size: 14px !important;
+    padding-top: 8px !important;
 }
 
 div[data-testid="stSelectbox"] [data-baseweb="select"] > div,
 div[data-testid="stNumberInput"] input {
-    background: rgba(8, 22, 35, .90) !important;
+    background: rgba(8, 22, 35, .92) !important;
     color: #F3F7FA !important;
-
-    border: 1px solid rgba(88, 126, 145, .35) !important;
-    border-radius: 9px !important;
-
-    box-shadow: inset 0 1px 8px rgba(0,0,0,.12) !important;
+    border: 1px solid rgba(88, 126, 145, .38) !important;
+    border-radius: 10px !important;
+    transition: all 0.25s ease !important;
 }
 
 div[data-testid="stSelectbox"] [data-baseweb="select"] > div:hover,
 div[data-testid="stNumberInput"] input:focus {
-    border-color: rgba(32, 209, 122, .55) !important;
-    box-shadow:
-        0 0 0 1px rgba(32,209,122,.10),
-        0 0 18px rgba(32,209,122,.06) !important;
+    border-color: rgba(32, 209, 122, .65) !important;
+    box-shadow: 0 0 0 2px rgba(32,209,122,.14) !important;
 }
 
 div[data-testid="stSelectbox"] svg {
@@ -1967,140 +2033,192 @@ div[data-testid="stSelectbox"] svg {
 }
 
 /* =========================================================
-   DATA AWAL — DARK GLASS
+   DATA AWAL & INFO BOX (RESPONSIVE GRID)
    ========================================================= */
-.initial-data,
 .data-start-box,
 .info-box {
+    padding: 18px 22px !important;
     background:
         linear-gradient(
             135deg,
-            rgba(10, 31, 43, .78),
-            rgba(8, 22, 35, .62)
+            rgba(10, 31, 43, .82),
+            rgba(8, 22, 35, .66)
         ) !important;
 
-    border: 1px solid rgba(76, 117, 135, .30) !important;
-    border-left: 3px solid #20D17A !important;
-    border-radius: 13px !important;
+    border: 1px solid rgba(76, 117, 135, .32) !important;
+    border-left: 4px solid #20D17A !important;
+    border-radius: 14px !important;
+    box-shadow: 0 10px 26px rgba(0,0,0,.14) !important;
+    backdrop-filter: blur(8px) !important;
+    transition: transform 0.25s ease, border-color 0.25s ease !important;
+}
 
-    box-shadow:
-        0 10px 26px rgba(0,0,0,.11),
-        inset 0 1px 0 rgba(255,255,255,.025) !important;
-
-    backdrop-filter: blur(7px) !important;
+.data-start-box:hover,
+.info-box:hover {
+    transform: translateY(-2px);
+    border-color: rgba(32, 209, 122, .48) !important;
 }
 
 .data-start-title,
-.initial-title,
 .info-title {
     color: #20D17A !important;
+    font-size: 15px !important;
     font-weight: 800 !important;
+    margin-bottom: 12px !important;
+}
+
+.data-start-grid,
+.info-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px 16px !important;
+}
+
+.data-start-grid > div,
+.info-grid > div {
+    display: flex !important;
+    flex-direction: column !important;
+    background: rgba(6, 17, 29, 0.45) !important;
+    padding: 8px 12px !important;
+    border-radius: 8px !important;
+    border: 1px solid rgba(86, 125, 145, 0.16) !important;
+}
+
+.data-label {
+    color: #7D95A5 !important;
+    font-size: 12px !important;
+    margin-bottom: 2px !important;
 }
 
 .data-start-grid b,
-.initial-value {
+.info-grid b {
     color: #F1F6F8 !important;
+    font-size: 14px !important;
 }
 
-.data-label,
-.initial-label {
-    color: #718A9A !important;
-}
-
-.data-start-note,
-.initial-note {
+.data-start-note {
     color: #8299A8 !important;
-    border-color: rgba(100, 135, 151, .16) !important;
+    font-size: 12px !important;
+    margin-top: 12px !important;
+    padding-top: 10px !important;
+    border-top: 1px solid rgba(100, 135, 151, .18) !important;
+    line-height: 1.45 !important;
 }
 
 /* =========================================================
-   RESULT CARDS
+   RESULT CARDS (RESPONSIVE 4 -> 2 -> 1 COLUMNS)
    ========================================================= */
-.result-card,
-.chart-wrap {
+.cards-row {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 16px !important;
+    width: 100% !important;
+}
+
+.result-card {
+    padding: 18px 20px !important;
     background:
         linear-gradient(
             145deg,
-            rgba(11, 29, 43, .78),
-            rgba(7, 20, 32, .64)
+            rgba(12, 32, 48, .85),
+            rgba(7, 20, 32, .72)
         ) !important;
 
-    border: 1px solid rgba(76, 117, 136, .27) !important;
-    border-radius: 13px !important;
+    border: 1px solid rgba(76, 117, 136, .30) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 10px 25px rgba(0,0,0,.15) !important;
+    backdrop-filter: blur(8px) !important;
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s ease, border-color 0.28s ease !important;
+}
 
-    box-shadow:
-        0 10px 25px rgba(0,0,0,.12),
-        inset 0 1px 0 rgba(255,255,255,.025) !important;
-
-    backdrop-filter: blur(7px) !important;
+.result-card:hover {
+    transform: translateY(-4px) !important;
+    box-shadow: 0 16px 32px rgba(0,0,0,.28) !important;
+    border-color: rgba(125, 165, 185, .48) !important;
 }
 
 .card-title {
-    color: #748C9C !important;
+    color: #879EAC !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.6px !important;
 }
 
 .card-value {
     color: #F5F9FB !important;
+    font-size: 22px !important;
+    font-weight: 800 !important;
+    margin: 8px 0 4px 0 !important;
+    word-break: break-word !important;
 }
 
 .card-subtitle {
-    color: #71899A !important;
+    color: #7D95A5 !important;
+    font-size: 12.5px !important;
 }
 
-/* finance colors */
-.positive, .green, .card-positive {
-    color: #20D17A !important;
-}
-
-.negative, .red, .card-negative {
-    color: #FF5360 !important;
+/* =========================================================
+   CHART CONTAINER
+   ========================================================= */
+.chart-wrap {
+    margin-top: 16px !important;
+    padding: 14px !important;
+    background: rgba(11, 29, 43, .82) !important;
+    border: 1px solid rgba(76, 117, 136, .28) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 12px 28px rgba(0,0,0,.16) !important;
 }
 
 /* =========================================================
    BUTTON
    ========================================================= */
 div[data-testid="stButton"] > button {
+    margin-top: 6px !important;
     background: linear-gradient(135deg, #159B55, #20C56F) !important;
-    color: white !important;
-
-    border: 1px solid rgba(32,209,122,.40) !important;
-    border-radius: 9px !important;
-
+    color: #FFFFFF !important;
+    border: 1px solid rgba(32,209,122,.45) !important;
+    border-radius: 10px !important;
+    padding: 10px 20px !important;
     font-weight: 700 !important;
-
-    box-shadow:
-        0 8px 22px rgba(20,160,85,.18) !important;
+    letter-spacing: 0.3px !important;
+    box-shadow: 0 8px 22px rgba(20,160,85,.22) !important;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
 div[data-testid="stButton"] > button:hover {
-    filter: brightness(1.07) !important;
-    transform: translateY(-1px) !important;
-    box-shadow:
-        0 11px 28px rgba(32,209,122,.24) !important;
+    filter: brightness(1.08) !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 12px 28px rgba(32,209,122,.32) !important;
+}
+
+div[data-testid="stButton"] > button:active {
+    transform: translateY(0) !important;
 }
 
 /* =========================================================
-   TABLE / NOTE
+   NOTE & ERROR BOX
    ========================================================= */
-.dashboard-table table {
-    background: rgba(8, 23, 36, .90) !important;
-}
-
-.dashboard-table th {
-    background: #123B2A !important;
-    color: #F4FFF8 !important;
-}
-
-.dashboard-table td {
-    background: rgba(8,23,36,.86) !important;
-    color: #DCE7EC !important;
-    border-color: rgba(88,120,137,.18) !important;
-}
-
 .note-box {
-    background: rgba(55, 40, 8, .55) !important;
+    margin-top: 14px !important;
+    padding: 14px 18px !important;
+    background: rgba(55, 40, 8, .58) !important;
     color: #F3D36A !important;
-    border-color: #A97712 !important;
+    border: 1px solid rgba(217, 155, 38, .4) !important;
+    border-left: 4px solid #EAB308 !important;
+    border-radius: 10px !important;
+    font-size: 13px !important;
+}
+
+.error-box {
+    margin-top: 14px !important;
+    padding: 16px 20px !important;
+    background: rgba(69, 15, 22, .65) !important;
+    color: #FCA5A5 !important;
+    border: 1px solid rgba(239, 68, 68, .45) !important;
+    border-left: 4px solid #EF4444 !important;
+    border-radius: 10px !important;
+    font-size: 13.5px !important;
 }
 
 /* =========================================================
@@ -2112,25 +2230,54 @@ div[data-testid="stButton"] > button:hover {
 }
 
 /* =========================================================
-   RESPONSIVE
+   RESPONSIVE BREAKPOINTS (TABLET & MOBILE)
    ========================================================= */
-@media (max-width: 900px) {
-    .dashboard-title {
-        font-size: 24px !important;
+@media (max-width: 1024px) {
+    .cards-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     }
+}
 
-    .page-title {
-        font-size: 22px !important;
-    }
-
+@media (max-width: 640px) {
     .block-container {
-        padding-left: 10px !important;
-        padding-right: 10px !important;
+        padding-left: 12px !important;
+        padding-right: 12px !important;
     }
 
     .dashboard-container {
-        margin-left: -10px !important;
-        margin-right: -10px !important;
+        padding: 20px 18px !important;
+        border-radius: 0 0 14px 14px !important;
+    }
+
+    .dashboard-title {
+        font-size: 22px !important;
+    }
+
+    .page-header {
+        padding: 16px !important;
+    }
+
+    .page-title {
+        font-size: 20px !important;
+    }
+
+    .cards-row {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+    }
+
+    .data-start-grid,
+    .info-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    .card-value {
+        font-size: 20px !important;
+    }
+
+    .form-label {
+        padding-top: 0 !important;
+        margin-bottom: 4px !important;
     }
 }
 
