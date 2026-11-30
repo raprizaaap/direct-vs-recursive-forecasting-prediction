@@ -1,4 +1,48 @@
-<!DOCTYPE html>
+import streamlit as st
+import streamlit.components.v1 as components
+
+st.set_page_config(
+    page_title="Litho - Build With Light",
+    layout="wide",
+    initial_sidebar_state="collapsed",
+)
+
+# Hilangkan padding, header, dan scrollbar ganda bawaan Streamlit agar tampil full-screen
+st.markdown(
+    """
+    <style>
+        html, body, [data-testid="stAppViewContainer"] {
+            margin: 0 !important;
+            padding: 0 !important;
+            background: #120f0b !important;
+            overflow: hidden !important;
+        }
+        .block-container {
+            padding: 0 !important;
+            margin: 0 !important;
+            max-width: 100% !important;
+        }
+        header[data-testid="stHeader"],
+        div[data-testid="stToolbar"],
+        div[data-testid="stDecoration"],
+        footer {
+            display: none !important;
+        }
+        iframe {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            border: none !important;
+            z-index: 9999 !important;
+        }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+html_code = r"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -487,4 +531,65 @@
       flex-direction: column;
       justify-content: center;
     }
-    @media
+    @media (min-width: 1024px) {
+      section#guild {
+        padding: 10rem 0;
+      }
+    }
+
+    .guild-copy {
+      max-width: 460px;
+      margin: 0 auto;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .guild-copy .subtitle {
+      font-size: 1.15rem;
+      line-height: 1.3;
+    }
+
+    /* Name Marquees */
+    .strip-row {
+      font-family: "Oswald Variable", sans-serif;
+      font-weight: 600;
+      line-height: 1em;
+      font-size: 48px;
+      margin-top: 2.25rem;
+      text-transform: uppercase;
+    }
+    @media (min-width: 1024px) {
+      .strip-row { font-size: 80px; }
+    }
+    @media (min-width: 1536px) {
+      .strip-row { font-size: 92px; }
+    }
+
+    .strip-row.first {
+      margin-top: 4rem;
+    }
+    @media (min-width: 1024px) {
+      .strip-row.first { margin-top: 6rem; }
+    }
+
+    .member {
+      display: inline-flex;
+      align-items: flex-start;
+      margin-right: 2rem;
+    }
+    @media (min-width: 768px) {
+      .member { margin-right: 2.5rem; }
+    }
+    @media (min-width: 1024px) {
+      .member { margin-right: 3rem; }
+    }
+
+    .member::after {
+      content: "";
+      display: block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text);
+      margin: 0.5em 0 0 2rem;
+      flex: none;
